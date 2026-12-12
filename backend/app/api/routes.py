@@ -11,7 +11,7 @@ from app.services.task_service import create_task
 from app.services.semantic import mock_parse
 # kkkkkkkk
 
-# qqqqqqqqqqqqqqq
+
 
 
 
@@ -109,7 +109,7 @@ async def eval_run():
         ("华东区这个月销售额为什么下降？","revenue","diagnostic"),
         ("本月客户数是多少？","customer_count","simple"),
         ("本月毛利率怎么样？","gross_margin_rate","simple"),
-        ("华南商机转化率如何？","opportunity_conversion_rate","simple"),
+        ("华南商机转化率如11111何？","opportunity_conversion_rate","simple"),
     ]
     results=[]
     for q,metric,atype in cases:
