@@ -27,6 +27,14 @@ async def security_context(
         sales_person_id=x_sales_person_id,
     )
 
+
+
+
+
+
+
+
+
 @router.get("/runtime")
 async def runtime():
     return {"mock_mode":settings.mock_mode,"model":settings.deepseek_model,"database":"sqlite","status":"ok"}
