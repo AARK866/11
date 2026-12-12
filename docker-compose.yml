@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "8000:8000"
+
+  worker:
+    build: ./backend
+    env_file: .env
+    command: ["sh", "-c", "python -m app.scripts_seed && python -m app.worker"]
+    volumes:
+      - ./backend/data:/app/data
+    depends_on:
+      - backend
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+      - worker
+    ports:
+      - "3000:80"

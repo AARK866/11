@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import {ref} from 'vue';import {createTask,getTask} from '../api';import ChartPanel from '../components/ChartPanel.vue'
+const question=ref('华东区这个月销售额为什么下降？');const running=ref(false);const events=ref<any[]>([]);const task=ref<any>(null);const quick=['华东区这个月销售额为什么下降？','本月客户数是多少？','华南商机转化率如何？','按城市看看本月销售额'];
+async function run(){running.value=true;events.value=[];task.value=null;try{const created=await createTask(question.value);const es=new EventSource(`/api/v1/analysis/tasks/${created.task_id}/events`);es.onmessage=async(e)=>{const evt=JSON.parse(e.data);events.value.unshift(evt);if(['task_completed','task_failed'].includes(evt.type)){es.close();task.value=await getTask(created.task_id);running.value=false}};es.onerror=()=>{es.close();running.value=false}}catch(e){running.value=false}}
+function chartData(spec:any){return task.value?.result?.query_results?.find((x:any)=>x.dimension===spec?.dimension)?.current||task.value?.result?.query_results?.[0]?.current||[]}
+</script>
+<template><div class="page-head"><div><h1>Agent Lab</h1><div class="muted">输入一个真实经营问题，看 Agent 如何解析指标、生成分析计划、查询数据并形成结论</div></div></div>
+<div class="agent-grid"><div>
+<div class="panel"><el-input v-model="question" type="textarea" :rows="4" placeholder="例如：华东区这个月销售额为什么下降？"/><div class="quick"><el-button v-for="q in quick" :key="q" size="small" @click="question=q">{{q}}</el-button></div><el-button type="primary" :loading="running" @click="run">运行分析</el-button></div>
+<div v-if="task?.result" class="panel"><h3>经营结论</h3><div class="result-box"><b>{{task.result.insight?.conclusion}}</b><ul class="evidence"><li v-for="x in task.result.insight?.evidence" :key="x">{{x}}</li></ul><div class="muted" v-for="x in task.result.insight?.hypotheses" :key="x">待验证假设：{{x}}</div></div><template v-for="(spec,i) in task.result.chart_specs" :key="i"><ChartPanel :spec="spec" :data="chartData(spec)"/></template></div>
+</div><div class="panel" style="margin-top:0"><h3>Execution Trace</h3><div v-if="!events.length" class="muted">运行后这里会实时出现 Planner、Query、Insight 等事件。</div><div class="event" v-for="e in events" :key="e.id"><b>{{e.type}}</b><div class="muted">{{JSON.stringify(e.payload)}}</div></div></div></div></template>
